@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editing For You | لوحة تحكم مونتاج ذكية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --primary-dark: #6a1cb0;
+            --primary-light: #a35cff;
+            --secondary: #00f0ff;
+            --glow: 0 0 20px rgba(138, 43, 226, 0.6);
+            --glow-strong: 0 0 30px rgba(138, 43, 226, 0.8);
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --text: #ffffff;
+            --text-secondary: #d9c7ff;
+            --dark: #0d0a1a;
+            --darker: #080510;
+            --card-bg: rgba(20, 15, 40, 0.6);
+            --ai-glow: 0 0 15px rgba(0, 240, 255, 0.4);
+            --theme-bg: var(--darker);
+            --theme-text: var(--text);
+            --theme-card: var(--card-bg);
+        }
+
+        .theme-white {
+            --theme-bg: #f0f0f5;
+            --theme-text: #222222;
+            --theme-card: rgba(245, 245, 250, 0.92);
+            --glass: rgba(0, 0, 0, 0.05);
+            --glass-border: rgba(0, 0, 0, 0.12);
+            --text-secondary: #666666;
+        }
+
+        .theme-cyan {
+            --theme-bg: #0a1929;
+            --theme-text: #e0f7ff;
+            --theme-card: rgba(10, 25, 41, 0.7);
+            --primary: #00f0ff;
+            --primary-dark: #00b3cc;
+            --primary-light: #33ffff;
+            --glow: 0 0 20px rgba(0, 240, 255, 0.6);
+            --glow-strong: 0 0 30px rgba(0, 240, 255, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--theme-bg);
+            color: var(--theme-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        /* ============== Floating Action Menu ============== */
+        .upload-menu {
+            position: fixed;
+            bottom: 3rem;
+            right: 3rem;
+            z-index: 100;
+        }
+
+        .upload-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            box-shadow: var(--glow-strong), 0 8px 25px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            border: none;
+            animation: pulse 2s infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .upload-options {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .upload-options.visible {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0);
+        }
+
+        .upload-option {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--theme-card);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--theme-text);
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .upload-option:hover {
+            transform: scale(1.1);
+            background: var(--primary);
+            color: white;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: var(--glow-strong), 0 8px 25px rgba(0, 0, 0, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(138, 43, 226, 0.9), 0 8px 25px rgba(0, 0, 0, 0.4); }
+            100% { box-shadow: var(--glow-strong), 0 8px 25px rgba(0, 0, 0, 0.4); }
+        }
+
+        /* ============== باقي الأنماط كما هي ============== */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 1;
+            transition: opacity 0.6s ease;
+        }
+
+        .login-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .login-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            background: linear-gradient(90deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: var(--glow);
+        }
+
+        .login-desc {
+            text-align: center;
+            max-width: 550px;
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            padding: 0 1.5rem;
+        }
+
+        .instagram-connect-btn {
+            background: linear-gradient(135deg, #405DE6, #5851DB, #833AB4, #C13584, #E1306C, #FD1D1D);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(193, 53, 132, 0.4);
+        }
+
+        .instagram-connect-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(193, 53, 132, 0.6);
+        }
+
+        .credentials-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1999;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .credentials-card {
+            background: var(--theme-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .credentials-card h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            color: var(--theme-text);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+            text-align: right;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--theme-text);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            color: var(--theme-text);
+            font-size: 1rem;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .terms {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            max-height: 180px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+            text-align: right;
+            color: var(--theme-text);
+        }
+
+        .terms ul {
+            padding-right: 1.2rem;
+            margin-top: 0.5rem;
+        }
+
+        .terms li {
+            margin-bottom: 0.6rem;
+            line-height: 1.5;
+        }
+
+        .agree-checkbox {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            margin: 1.2rem 0;
+        }
+
+        .agree-checkbox input {
+            width: auto;
+            transform: scale(1.3);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--glow);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: var(--glow-strong);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-msg {
+            color: #ff6b6b;
+            margin-top: 0.8rem;
+            font-size: 0.95rem;
+            min-height: 1.5rem;
+        }
+
+        .sync-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--darker);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1999;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .sync-icon {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            color: var(--secondary);
+            animation: rotate 2s infinite linear;
+        }
+
+        .ai-message {
+            font-size: 1.3rem;
+            line-height: 1.7;
+            max-width: 600px;
+            color: var(--text-secondary);
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(138, 43, 226, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 240, 255, 0.05) 0%, transparent 40%);
+            z-index: -1;
+            transition: background 0.5s ease;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .container.visible {
+            opacity: 1;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        header::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-light), transparent);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 2rem;
+        }
+
+        .logo i {
+            color: var(--primary-light);
+            text-shadow: var(--glow);
+            font-size: 2.2rem;
+        }
+
+        .theme-switcher {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--glass-border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-btn.active {
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .theme-white-btn { background: white; }
+        .theme-black-btn { background: var(--darker); }
+        .theme-cyan-btn { background: var(--secondary); }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 10px 20px;
+            position: relative;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .instagram-handle {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .saved-accounts {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--theme-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.8rem 0;
+            margin-top: 8px;
+            width: 220px;
+            display: none;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .saved-accounts.visible {
+            display: block;
+        }
+
+        .saved-accounts-item {
+            padding: 0.6rem 1.2rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+        }
+
+        .saved-accounts-item:hover {
+            background: var(--glass);
+        }
+
+        .ai-panel {
+            background: var(--theme-card);
+            border-radius: 20px;
+            padding: 1.8rem;
+            margin-bottom: 2.5rem;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary-light));
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.2rem;
+        }
+
+        .ai-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0, 240, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--ai-glow);
+        }
+
+        .ai-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .ai-content {
+            color: var(--theme-text);
+            line-height: 1.7;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2.2rem;
+        }
+
+        .video-card {
+            background: var(--theme-card);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .video-preview {
+            width: 100%;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, #5d3a9b, #00c3d7);
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .video-info {
+            padding: 1.2rem;
+        }
+
+        .video-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .video-meta {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 1.2rem; }
+            header { flex-direction: column; gap: 1.5rem; }
+            .video-grid { grid-template-columns: 1fr; }
+            .upload-menu { bottom: 1.8rem; right: 1.8rem; }
+            .upload-btn { width: 60px; height: 60px; font-size: 28px; }
+            .upload-option { width: 50px; height: 50px; font-size: 18px; }
+            .login-logo { font-size: 2.2rem; }
+            .credentials-card { padding: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-screen" id="loginScreen">
+        <div class="login-logo">EDITING FOR YOU</div>
+        <p class="login-desc">
+            للوصول إلى تحليل ذكي لمحتواك، قم بالاتصال بحسابك على إنستغرام.<br>
+            <strong style="color:#ff6b6b;">نؤكد أننا لا نخزن كلمة المرور أبدًا.</strong> الاتصال آمن عبر واجهة إنستغرام الرسمية.
+        </p>
+        <button class="instagram-connect-btn" id="connectBtn">
+            <i class="fab fa-instagram"></i>
+            الاتصال بحساب إنستغرام
+        </button>
+    </div>
+
+    <div class="credentials-screen" id="credentialsScreen">
+        <div class="credentials-card">
+            <h2>تأكيد هوية الحساب</h2>
+            <p style="margin-bottom: 1.5rem; color: var(--text-secondary);">
+                أدخل اسم المستخدم الخاص بك. <strong>كلمة المرور للمحاكاة فقط ولن تُستخدم.</strong>
+            </p>
+
+            <div class="form-group">
+                <label for="username">اسم المستخدم</label>
+                <input type="text" id="username" placeholder="أدخل @username" dir="ltr">
+            </div>
+            <div class="form-group">
+                <label for="password">كلمة المرور <span style="color:#888;">(للمعاينة البصرية)</span></label>
+                <input type="password" id="password" placeholder="••••••••">
+            </div>
+
+            <div class="terms">
+                <strong>شروط الاستخدام:</strong>
+                <ul>
+                    <li>يجب أن يكون الحساب عامًا (Public) لتحليل المحتوى.</li>
+                    <li>يُمنع استخدام الخدمة في أنشطة احتيال أو تجاوز سياسات إنستغرام.</li>
+                    <li>التحليل يعتمد فقط على المنشورات العامة (لا نصل إلى الرسائل أو الحسابات الخاصة).</li>
+                    <li>باستخدامك هذه الخدمة، توافق على سياسة الخصوصية الخاصة بنا.</li>
+                    <li>الخدمة مخصصة لتحسين المحتوى الإبداعي، وليس لأغراض تجارية غير مصرح بها.</li>
+                </ul>
+            </div>
+
+            <div class="agree-checkbox">
+                <input type="checkbox" id="agreeTerms">
+                <label for="agreeTerms">أوافق على الشروط أعلاه</label>
+            </div>
+
+            <div class="error-msg" id="errorMsg"></div>
+
+            <button class="submit-btn" id="verifyBtn" disabled>التحقق من الحساب</button>
+        </div>
+    </div>
+
+    <div class="sync-screen" id="syncScreen">
+        <i class="fas fa-brain sync-icon"></i>
+        <p class="ai-message" id="aiMessage">جارٍ التحقق من الحساب...</p>
+    </div>
+
+    <div class="container" id="mainContainer">
+        <header>
+            <div class="logo">
+                <i class="fas fa-edit"></i>
+                <span>EDITING FOR YOU</span>
+            </div>
+            <div class="theme-switcher">
+                <div class="theme-btn theme-white-btn active" data-theme="white" title="سمة بيضاء"></div>
+                <div class="theme-btn theme-black-btn" data-theme="black" title="سمة سوداء"></div>
+                <div class="theme-btn theme-cyan-btn" data-theme="cyan" title="سمة سماوية"></div>
+            </div>
+            <div class="user-profile" id="userProfile">
+                <div class="avatar" id="userAvatar">??</div>
+                <div class="instagram-handle" id="userHandle">@...</div>
+                <div class="saved-accounts" id="savedAccounts">
+                    <!-- سيتم ملؤه ديناميكيًا -->
+                </div>
+            </div>
+        </header>
+
+        <div class="ai-panel">
+            <div class="ai-header">
+                <div class="ai-icon"><i class="fas fa-microchip"></i></div>
+                <h2 class="ai-title">تحليل المحتوى بالذكاء الاصطناعي</h2>
+            </div>
+            <div class="ai-content" id="aiContent">
+                سيتم عرض تحليل ذكي لمحتواك بعد الاتصال الناجح.
+            </div>
+        </div>
+
+        <main class="video-grid" id="videoGrid">
+        </main>
+    </div>
+
+    <!-- ✅ قائمة الزائد المطورة -->
+    <div class="upload-menu">
+        <button class="upload-btn" id="mainUploadBtn">
+            <i class="fas fa-plus"></i>
+        </button>
+        <div class="upload-options" id="uploadOptions">
+            <div class="upload-option" id="uploadVideoOption" title="تحميل فيديو">
+                <i class="fas fa-upload"></i>
+            </div>
+            <div class="upload-option" id="saveAccountOption" title="حفظ الحساب">
+                <i class="fas fa-save"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- input مخفي لاختيار ملف -->
+    <input type="file" id="fileInput" accept="video/*" style="display:none;">
+
+    <script>
+        // Theme switching
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const theme = btn.dataset.theme;
+                document.body.className = theme === 'black' ? '' : `theme-${theme}`;
+            });
+        });
+
+        // إدارة قائمة الحسابات المحفوظة
+        function getSavedAccounts() {
+            const saved = localStorage.getItem('editingForYouAccounts');
+            return saved ? JSON.parse(saved) : [];
+        }
+
+        function saveAccount(username) {
+            const accounts = getSavedAccounts();
+            if (!accounts.includes(username)) {
+                accounts.push(username);
+                localStorage.setItem('editingForYouAccounts', JSON.stringify(accounts));
+            }
+            renderSavedAccounts();
+        }
+
+        function renderSavedAccounts() {
+            const container = document.getElementById('savedAccounts');
+            const accounts = getSavedAccounts();
+            container.innerHTML = '';
+            if (accounts.length === 0) {
+                container.innerHTML = '<div class="saved-accounts-item" style="color:var(--text-secondary);">لا توجد حسابات محفوظة</div>';
+            } else {
+                accounts.forEach(acc => {
+                    const div = document.createElement('div');
+                    div.className = 'saved-accounts-item';
+                    div.textContent = `@${acc}`;
+                    div.onclick = () => {
+                        simulateLogin(acc);
+                        container.classList.remove('visible');
+                    };
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        function simulateLogin(username) {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainContainer').classList.add('visible');
+            document.getElementById('userHandle').textContent = `@${username}`;
+            document.getElementById('userAvatar').textContent = username.substring(0, 2).toUpperCase();
+            document.getElementById('aiContent').innerHTML = `
+                <p>مرحباً بك مجددًا، <strong>@${username}</strong>!</p>
+                <p>الذكاء الاصطناعي يبدأ بتحليل ريلاتك...</p>
+            `;
+            document.getElementById('videoGrid').innerHTML = `
+                <div style="grid-column: 1 / -1; text-align:center; padding:3rem; color:var(--text-secondary);">
+                    <i class="fas fa-sync fa-spin" style="font-size:2rem; margin-bottom:1rem;"></i>
+                    <p>جارٍ جلب ريلاتك من إنستغرام...</p>
+                </div>
+            `;
+        }
+
+        // إظهار/إخفاء قائمة الحسابات
+        document.getElementById('userProfile').addEventListener('click', (e) => {
+            if (e.target.closest('.saved-accounts')) return;
+            const menu = document.getElementById('savedAccounts');
+            menu.classList.toggle('visible');
+        });
+
+        // إغلاق القائمة عند النقر خارجها
+        document.addEventListener('click', (e) => {
+            const profile = document.getElementById('userProfile');
+            const menu = document.getElementById('savedAccounts');
+            if (!profile.contains(e.target)) {
+                menu.classList.remove('visible');
+            }
+        });
+
+        // إدارة قائمة الزائد
+        let menuOpen = false;
+        document.getElementById('mainUploadBtn').addEventListener('click', () => {
+            menuOpen = !menuOpen;
+            document.getElementById('uploadOptions').classList.toggle('visible', menuOpen);
+        });
+
+        // تحميل فيديو
+        document.getElementById('uploadVideoOption').addEventListener('click', () => {
+            document.getElementById('fileInput').click();
+            menuOpen = false;
+            document.getElementById('uploadOptions').classList.remove('visible');
+        });
+
+        document.getElementById('fileInput').addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                if (file.type.startsWith('video/')) {
+                    alert(`✅ تم اختيار الفيديو:\n"${file.name}"\n\nسيتم تحليله تلقائيًا.`);
+                } else {
+                    alert('⚠️ يرجى اختيار ملف فيديو صالح.');
+                }
+                e.target.value = ''; // reset
+            }
+        });
+
+        // حفظ الحساب
+        document.getElementById('saveAccountOption').addEventListener('click', () => {
+            const currentHandle = document.getElementById('userHandle').textContent;
+            if (currentHandle && currentHandle !== '@...') {
+                const username = currentHandle.substring(1);
+                saveAccount(username);
+                alert(`✅ تم حفظ الحساب: @${username}`);
+            } else {
+                alert('⚠️ لا يوجد حساب نشط لحفظه.');
+            }
+            menuOpen = false;
+            document.getElementById('uploadOptions').classList.remove('visible');
+        });
+
+        // === باقي منطق الاتصال ===
+        const agreeCheckbox = document.getElementById('agreeTerms');
+        const verifyBtn = document.getElementById('verifyBtn');
+        agreeCheckbox.addEventListener('change', () => {
+            verifyBtn.disabled = !agreeCheckbox.checked;
+        });
+
+        document.getElementById('connectBtn').addEventListener('click', () => {
+            document.getElementById('loginScreen').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('credentialsScreen').style.display = 'flex';
+            }, 400);
+        });
+
+        document.getElementById('verifyBtn').addEventListener('click', () => {
+            const username = document.getElementById('username').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+
+            errorMsg.textContent = '';
+
+            if (!username) {
+                errorMsg.textContent = 'يرجى إدخال اسم المستخدم.';
+                return;
+            }
+
+            if (!agreeCheckbox.checked) {
+                errorMsg.textContent = 'يجب الموافقة على الشروط.';
+                return;
+            }
+
+            let cleanUsername = username.startsWith('@') ? username.substring(1) : username;
+            cleanUsername = cleanUsername.toLowerCase();
+
+            const validAccounts = ['fyugen_', 'testuser', 'editingforyou'];
+
+            document.getElementById('credentialsScreen').style.display = 'none';
+            document.getElementById('syncScreen').style.display = 'flex';
+            document.getElementById('aiMessage').textContent = 'التحقق من الحساب...';
+
+            setTimeout(() => {
+                if (validAccounts.includes(cleanUsername)) {
+                    document.getElementById('aiMessage').textContent = 'تم العثور على الحساب! جاري جلب ريلاتك...';
+                    setTimeout(() => {
+                        loadDashboard(cleanUsername);
+                    }, 1200);
+                } else {
+                    document.getElementById('aiMessage').textContent = 'الحساب غير موجود أو خاص.';
+                    setTimeout(() => {
+                        document.getElementById('syncScreen').style.display = 'none';
+                        document.getElementById('credentialsScreen').style.display = 'flex';
+                        errorMsg.textContent = 'الحساب غير موجود. تأكد من كتابة الاسم بشكل صحيح.';
+                    }, 2000);
+                }
+            }, 1500);
+        });
+
+        function loadDashboard(username) {
+            document.getElementById('userHandle').textContent = `@${username}`;
+            document.getElementById('userAvatar').textContent = username.substring(0, 2).toUpperCase();
+
+            // ✅ حفظ الحساب تلقائيًا عند أول دخول ناجح
+            saveAccount(username);
+
+            setTimeout(() => {
+                document.getElementById('syncScreen').style.display = 'none';
+                document.getElementById('mainContainer').classList.add('visible');
+
+                document.getElementById('aiContent').innerHTML = `
+                    <p>تم الاتصال بحساب <strong>@${username}</strong> بنجاح.</p>
+                    <p>الذكاء الاصطناعي يبدأ بتحليل ريلاتك الحقيقية من إنستغرام...</p>
+                `;
+
+                document.getElementById('videoGrid').innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align:center; padding:3rem; color:var(--text-secondary);">
+                        <i class="fas fa-sync fa-spin" style="font-size:2rem; margin-bottom:1rem;"></i>
+                        <p>جارٍ جلب ريلاتك من إنستغرام...</p>
+                        <p style="font-size:0.9rem; margin-top:0.5rem;">(سيتم عرض منشوراتك العامة تلقائيًا)</p>
+                    </div>
+                `;
+            }, 800);
+        }
+
+        // تهيئة قائمة الحسابات عند التحميل
+        renderSavedAccounts();
+    </script>
+</body>
+</html>
